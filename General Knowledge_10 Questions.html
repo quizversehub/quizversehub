@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ultimate GK Challenge</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend+Exa:wght@700;800;900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0e1a;--surface:#111827;--surface2:#1c2537;--surface3:#243044;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.12);
+  --gold:#ffd166;--gold2:#ffb300;--silver:#c0c8d8;--bronze:#cd7f32;
+  --green:#06d6a0;--green-dim:rgba(6,214,160,0.12);
+  --red:#ef476f;--red-dim:rgba(239,71,111,0.12);
+  --blue:#118ab2;--blue2:#4cc9f0;
+  --text:#e8eaf2;--text2:#8892a4;--text3:#5a6478;
+  --r:14px;--r2:10px;--shadow:0 24px 64px rgba(0,0,0,.5);--shadow2:0 8px 32px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 50% at 20% 20%,rgba(17,138,178,.12) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 40% at 80% 80%,rgba(255,209,102,.07) 0%,transparent 60%),
+             radial-gradient(ellipse 40% 60% at 50% 50%,rgba(6,214,160,.04) 0%,transparent 70%);}
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;}
+.particle{position:absolute;width:2px;height:2px;border-radius:50%;background:var(--gold);opacity:0;animation:float linear infinite;}
+@keyframes float{0%{transform:translateY(100vh) translateX(0);opacity:0;}10%{opacity:.6;}90%{opacity:.3;}100%{transform:translateY(-10vh) translateX(40px);opacity:0;}}
+.screen{display:none;position:relative;z-index:1;}
+.screen.active{display:flex;flex-direction:column;min-height:100vh;align-items:center;justify-content:center;padding:24px;}
+
+/* REGISTER */
+.reg-card{background:var(--surface);border:1px solid var(--border2);border-radius:24px;padding:52px 48px;max-width:480px;width:100%;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+.reg-card::before{content:'';position:absolute;top:-80px;right:-80px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,102,.15) 0%,transparent 70%);pointer-events:none;}
+.trophy-icon{font-size:64px;text-align:center;margin-bottom:20px;animation:bounce 2s ease-in-out infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.reg-card h1{font-family:'Lexend Exa',sans-serif;font-size:clamp(22px,4vw,30px);font-weight:800;text-align:center;background:linear-gradient(135deg,var(--gold),#fff 50%,var(--blue2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:8px;line-height:1.1;}
+.reg-subtitle{text-align:center;color:var(--text2);font-size:14px;margin-bottom:36px;font-style:italic;}
+.exam-pills{display:flex;gap:10px;justify-content:center;margin-bottom:32px;flex-wrap:wrap;}
+.pill{background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:6px 16px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px;}
+.pill span{color:var(--gold);font-weight:600;}
+.form-group{margin-bottom:20px;}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text2);letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px;}
+.form-input{width:100%;background:var(--surface2);border:1.5px solid var(--border2);border-radius:var(--r2);padding:14px 18px;color:var(--text);font-size:16px;font-family:'Plus Jakarta Sans',sans-serif;transition:all .2s;outline:none;}
+.form-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(255,209,102,.12);}
+.form-input::placeholder{color:var(--text3);}
+.form-input.error{border-color:var(--red);}
+.error-msg{font-size:12px;color:var(--red);margin-top:6px;display:none;}
+.error-msg.show{display:block;}
+.btn-start{width:100%;padding:16px;background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a0e00;border:none;border-radius:var(--r2);font-family:'Lexend Exa',sans-serif;font-size:15px;font-weight:700;letter-spacing:.5px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden;margin-top:4px;}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(255,179,0,.4);}
+.leaderboard-link{text-align:center;margin-top:20px;}
+.leaderboard-link button{background:none;border:none;color:var(--blue2);font-size:13px;cursor:pointer;text-decoration:underline;font-family:'Plus Jakarta Sans',sans-serif;}
+.leaderboard-link button:hover{color:var(--gold);}
+
+/* QUIZ */
+.quiz-wrap{width:100%;max-width:700px;}
+.quiz-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px;}
+.player-tag{display:flex;align-items:center;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:30px;padding:8px 16px 8px 8px;}
+.player-avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--gold2),var(--blue2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;flex-shrink:0;}
+.player-name-small{font-size:13px;font-weight:500;color:var(--text);}
+.timer-ring-wrap{position:relative;width:64px;height:64px;flex-shrink:0;}
+.timer-ring-wrap svg{transform:rotate(-90deg);width:64px;height:64px;}
+.timer-circle-bg{fill:none;stroke:var(--surface3);stroke-width:5;}
+.timer-circle{fill:none;stroke:var(--gold);stroke-width:5;stroke-linecap:round;transition:stroke-dashoffset .9s linear,stroke .5s;}
+.timer-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:'Lexend Exa',sans-serif;font-size:16px;font-weight:800;color:var(--gold);}
+.timer-text.warn{color:var(--red);animation:pulse .5s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.timer-circle.warn{stroke:var(--red);}
+.progress-bar-wrap{height:4px;background:var(--surface3);border-radius:2px;margin-bottom:24px;overflow:hidden;}
+.progress-bar{height:100%;background:linear-gradient(90deg,var(--blue2),var(--gold));border-radius:2px;transition:width .4s ease;}
+.q-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:36px;box-shadow:var(--shadow2);position:relative;overflow:hidden;}
+.q-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--blue),var(--gold2),var(--green));}
+.q-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;}
+.q-num-badge{font-family:'Lexend Exa',sans-serif;font-size:11px;font-weight:700;color:var(--gold);background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.25);border-radius:20px;padding:4px 14px;letter-spacing:1px;}
+.q-score-live{font-size:13px;color:var(--text2);}
+.q-score-live span{color:var(--gold);font-weight:600;}
+.q-text{font-size:clamp(16px,2.5vw,20px);font-weight:500;line-height:1.6;color:var(--text);margin-bottom:28px;}
+.options-grid{display:flex;flex-direction:column;gap:10px;}
+.option-btn{display:flex;align-items:center;gap:14px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:12px;padding:14px 18px;cursor:pointer;transition:all .18s;text-align:left;width:100%;font-family:'Plus Jakarta Sans',sans-serif;color:var(--text);font-size:14px;position:relative;overflow:hidden;}
+.option-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;transition:.2s;border-radius:12px 0 0 12px;}
+.option-btn:hover:not(:disabled){border-color:rgba(255,209,102,.4);background:rgba(255,209,102,.06);transform:translateX(3px);}
+.option-btn:hover:not(:disabled)::before{background:var(--gold);}
+.option-key{width:32px;height:32px;border-radius:8px;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--text2);flex-shrink:0;transition:.18s;}
+.option-btn:hover:not(:disabled) .option-key{background:rgba(255,209,102,.2);color:var(--gold);}
+.option-text{font-size:14px;line-height:1.5;flex:1;}
+.option-btn.correct{background:var(--green-dim)!important;border-color:var(--green)!important;transform:none!important;}
+.option-btn.correct::before{background:var(--green)!important;}
+.option-btn.correct .option-key{background:var(--green)!important;color:#fff!important;}
+.option-btn.wrong{background:var(--red-dim)!important;border-color:var(--red)!important;transform:none!important;}
+.option-btn.wrong::before{background:var(--red)!important;}
+.option-btn.wrong .option-key{background:var(--red)!important;color:#fff!important;}
+.option-btn.reveal{background:var(--green-dim)!important;border-color:var(--green)!important;}
+.option-btn.reveal .option-key{background:var(--green)!important;color:#fff!important;}
+.option-btn:disabled{cursor:default;}
+.feedback-banner{margin-top:16px;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;display:none;align-items:center;gap:10px;animation:slideIn .2s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.feedback-banner.show{display:flex;}
+.feedback-banner.correct{background:var(--green-dim);border:1px solid rgba(6,214,160,.3);color:var(--green);}
+.feedback-banner.wrong{background:var(--red-dim);border:1px solid rgba(239,71,111,.3);color:var(--red);}
+.feedback-icon{font-size:20px;flex-shrink:0;}
+.q-footer{display:flex;align-items:center;justify-content:space-between;margin-top:24px;}
+.btn-next-q{padding:12px 28px;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border:none;border-radius:10px;font-family:'Lexend Exa',sans-serif;font-size:13px;font-weight:700;letter-spacing:.3px;cursor:pointer;transition:all .2s;display:none;}
+.btn-next-q.show{display:block;}
+.btn-next-q:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(17,138,178,.4);}
+.time-up-note{font-size:12px;color:var(--text2);display:none;}
+.time-up-note.show{display:block;}
+
+/* RESULT */
+.result-wrap{width:100%;max-width:680px;}
+.result-hero{background:var(--surface);border:1px solid var(--border2);border-radius:24px;padding:40px;text-align:center;margin-bottom:20px;box-shadow:var(--shadow2);position:relative;overflow:hidden;}
+.result-hero::before{content:'';position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:300px;height:200px;background:radial-gradient(ellipse,rgba(255,209,102,.15) 0%,transparent 70%);pointer-events:none;}
+.result-emoji{font-size:72px;margin-bottom:8px;animation:bounceIn .5s ease;}
+@keyframes bounceIn{0%{transform:scale(0)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.result-greeting{font-size:13px;color:var(--text2);margin-bottom:4px;font-style:italic;}
+.result-name{font-family:'Lexend Exa',sans-serif;font-size:clamp(20px,4vw,28px);font-weight:800;background:linear-gradient(135deg,var(--gold),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:20px;}
+.score-ring{width:130px;height:130px;position:relative;margin:0 auto 20px;}
+.score-ring svg{width:130px;height:130px;transform:rotate(-90deg);}
+.score-circle-bg{fill:none;stroke:var(--surface3);stroke-width:8;}
+.score-circle-fill{fill:none;stroke:var(--gold);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1.5s cubic-bezier(.4,0,.2,1);}
+.score-ring-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.score-big{font-family:'Lexend Exa',sans-serif;font-size:32px;font-weight:900;color:var(--gold);}
+.score-max{font-size:12px;color:var(--text2);}
+.score-pct{font-family:'Lexend Exa',sans-serif;font-size:28px;font-weight:800;color:var(--text);margin-bottom:6px;}
+.score-grade{font-size:13px;font-weight:600;padding:4px 16px;border-radius:20px;display:inline-block;margin-bottom:20px;}
+.grade-excellent{background:rgba(255,209,102,.15);color:var(--gold);border:1px solid rgba(255,209,102,.3);}
+.grade-great{background:rgba(6,214,160,.12);color:var(--green);border:1px solid rgba(6,214,160,.3);}
+.grade-good{background:rgba(76,201,240,.12);color:var(--blue2);border:1px solid rgba(76,201,240,.3);}
+.grade-try{background:rgba(239,71,111,.12);color:var(--red);border:1px solid rgba(239,71,111,.3);}
+.stats-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.stat-pill{background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:12px 20px;text-align:center;min-width:90px;}
+.stat-val{font-family:'Lexend Exa',sans-serif;font-size:22px;font-weight:700;}
+.stat-val.sv-green{color:var(--green);}
+.stat-val.sv-red{color:var(--red);}
+.stat-val.sv-blue{color:var(--blue2);}
+.stat-val.sv-yellow{color:var(--gold);}
+.stat-lbl{font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:.5px;margin-top:3px;}
+.result-btns{display:flex;gap:12px;margin-top:20px;flex-wrap:wrap;}
+.result-btns button{flex:1;min-width:120px;padding:13px;border-radius:10px;font-family:'Lexend Exa',sans-serif;font-size:13px;font-weight:700;letter-spacing:.3px;cursor:pointer;transition:all .2s;border:none;}
+.btn-review-ans{background:var(--surface2)!important;color:var(--text)!important;border:1.5px solid var(--border2)!important;}
+.btn-review-ans:hover{border-color:var(--gold)!important;color:var(--gold)!important;}
+.btn-leaderboard{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#1a0e00;}
+.btn-leaderboard:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(255,179,0,.4);}
+.btn-play-again{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;}
+.btn-play-again:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(17,138,178,.4);}
+
+/* REVIEW */
+.review-section{width:100%;max-width:680px;}
+.review-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.review-header h2{font-family:'Lexend Exa',sans-serif;font-size:18px;font-weight:700;color:var(--text);}
+.btn-back-result{background:var(--surface2);border:1px solid var(--border2);color:var(--text2);padding:8px 16px;border-radius:8px;font-size:13px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:.2s;}
+.btn-back-result:hover{color:var(--gold);border-color:rgba(255,209,102,.3);}
+.review-card{background:var(--surface);border:1px solid var(--border2);border-radius:16px;padding:24px;margin-bottom:14px;border-left:4px solid var(--border2);}
+.review-card.rc-correct{border-left-color:var(--green);}
+.review-card.rc-wrong{border-left-color:var(--red);}
+.review-card.rc-skipped{border-left-color:var(--text3);}
+.rc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.rc-qnum{font-size:11px;font-weight:600;color:var(--text2);letter-spacing:.5px;text-transform:uppercase;}
+.rc-status{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;}
+.rc-status.st-correct{background:rgba(6,214,160,.12);color:var(--green);}
+.rc-status.st-wrong{background:rgba(239,71,111,.12);color:var(--red);}
+.rc-status.st-skipped{background:rgba(255,255,255,.05);color:var(--text2);}
+.rc-qtext{font-size:15px;font-weight:500;line-height:1.5;color:var(--text);margin-bottom:14px;}
+.rc-opts{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+.rc-opt{padding:8px 14px;border-radius:8px;font-size:13px;border:1px solid var(--border);color:var(--text2);display:flex;align-items:center;gap:8px;}
+.rc-opt.ro-correct{background:var(--green-dim);border-color:rgba(6,214,160,.3);color:var(--green);font-weight:500;}
+.rc-opt.ro-wrong{background:var(--red-dim);border-color:rgba(239,71,111,.3);color:var(--red);}
+.rc-opt-key{width:22px;height:22px;border-radius:5px;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;}
+.rc-exp{background:var(--surface2);border-radius:8px;padding:12px 14px;font-size:12px;line-height:1.7;color:var(--text2);border-left:2px solid var(--gold);}
+.rc-exp strong{color:var(--gold);}
+
+/* LEADERBOARD */
+.lb-wrap{width:100%;max-width:600px;}
+.lb-header-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;padding:28px 32px;text-align:center;margin-bottom:20px;box-shadow:var(--shadow2);position:relative;overflow:hidden;}
+.lb-header-card::before{content:'';position:absolute;top:-40px;left:50%;transform:translateX(-50%);width:200px;height:150px;background:radial-gradient(ellipse,rgba(255,209,102,.12) 0%,transparent 70%);}
+.lb-title{font-family:'Lexend Exa',sans-serif;font-size:22px;font-weight:800;background:linear-gradient(135deg,var(--gold),#fff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;}
+.lb-subtitle{font-size:13px;color:var(--text2);}
+.lb-back{position:absolute;top:20px;right:20px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:.2s;}
+.lb-back:hover{color:var(--gold);border-color:rgba(255,209,102,.3);}
+.lb-list{display:flex;flex-direction:column;gap:8px;}
+.lb-empty{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:48px;text-align:center;color:var(--text2);font-size:15px;}
+.lb-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:16px 20px;display:flex;align-items:center;gap:16px;transition:.2s;position:relative;}
+.lb-item.lb-current{border-color:rgba(255,209,102,.4);background:rgba(255,209,102,.04);}
+.lb-item.lb-top1{border-color:rgba(255,209,102,.5);background:linear-gradient(135deg,rgba(255,209,102,.08),rgba(255,179,0,.04));}
+.lb-item.lb-top2{border-color:rgba(192,200,216,.4);background:rgba(192,200,216,.04);}
+.lb-item.lb-top3{border-color:rgba(205,127,50,.4);background:rgba(205,127,50,.04);}
+.lb-rank{font-family:'Lexend Exa',sans-serif;font-size:18px;font-weight:900;width:36px;text-align:center;flex-shrink:0;}
+.lb-rank.r1{color:var(--gold);}
+.lb-rank.r2{color:var(--silver);}
+.lb-rank.r3{color:var(--bronze);}
+.lb-rank.r-other{color:var(--text3);}
+.lb-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--blue2));display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;color:#fff;flex-shrink:0;}
+.lb-avatar.av1{background:linear-gradient(135deg,#c9a84c,var(--gold));}
+.lb-avatar.av2{background:linear-gradient(135deg,#7a8898,var(--silver));}
+.lb-avatar.av3{background:linear-gradient(135deg,#8b5e30,var(--bronze));}
+.lb-info{flex:1;min-width:0;}
+.lb-name{font-weight:600;font-size:15px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.lb-meta{font-size:12px;color:var(--text2);margin-top:2px;}
+.lb-score-col{text-align:right;flex-shrink:0;}
+.lb-score-num{font-family:'Lexend Exa',sans-serif;font-size:20px;font-weight:800;color:var(--gold);}
+.lb-score-total{font-size:11px;color:var(--text2);}
+.lb-medal{position:absolute;top:-4px;right:-4px;font-size:18px;}
+.you-badge{font-size:10px;font-weight:700;background:rgba(255,209,102,.15);color:var(--gold);border:1px solid rgba(255,209,102,.3);border-radius:10px;padding:1px 8px;margin-left:8px;}
+.rank-badge{background:rgba(255,209,102,.1);border:1px solid rgba(255,209,102,.25);border-radius:8px;padding:8px 20px;display:inline-flex;align-items:center;gap:8px;font-size:13px;margin-top:12px;color:var(--text);}
+.rank-badge strong{color:var(--gold);font-family:'Lexend Exa',sans-serif;font-size:16px;}
+.btn-clear-lb{margin-top:16px;width:100%;padding:10px;background:transparent;border:1px solid rgba(239,71,111,.3);color:var(--red);border-radius:8px;font-size:12px;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;transition:.2s;}
+.btn-clear-lb:hover{background:var(--red-dim);}
+
+@media(max-width:540px){
+  .reg-card{padding:32px 24px;}
+  .q-card{padding:22px 18px;}
+  .result-hero{padding:28px 20px;}
+  .stats-row{gap:8px;}
+  .stat-pill{min-width:70px;padding:10px 12px;}
+  .result-btns{flex-direction:column;}
+}
+</style>
+</head>
+<body>
+
+<div class="particles" id="particles"></div>
+
+<!-- ══════ REGISTER ══════ -->
+<div id="screen-register" class="screen active">
+  <div class="reg-card">
+    <div class="trophy-icon">🏆</div>
+    <h1>Ultimate GK Challenge</h1>
+    <p class="reg-subtitle">Test your knowledge across the world!</p>
+    <div class="exam-pills">
+      <div class="pill">❓ <span>10</span> Questions</div>
+      <div class="pill">⏱ <span>5</span> Minutes</div>
+      <div class="pill">⭐ <span>Easy</span> Level</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="player-name">Your Name</label>
+      <input type="text" id="player-name" class="form-input" placeholder="Enter your name to begin…" maxlength="30" autocomplete="off">
+      <div class="error-msg" id="name-error">Please enter your name to continue.</div>
+    </div>
+    <button class="btn-start" onclick="beginExam()">Start Challenge →</button>
+    <div class="leaderboard-link">
+      <button onclick="showLeaderboard('register')">🏅 View Leaderboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ QUIZ ══════ -->
+<div id="screen-quiz" class="screen">
+  <div class="quiz-wrap">
+    <div class="quiz-header">
+      <div class="player-tag">
+        <div class="player-avatar" id="q-avatar">?</div>
+        <span class="player-name-small" id="q-name-display">Player</span>
+      </div>
+      <div class="timer-ring-wrap">
+        <svg viewBox="0 0 64 64">
+          <circle class="timer-circle-bg" cx="32" cy="32" r="27"/>
+          <circle class="timer-circle" id="timer-circle" cx="32" cy="32" r="27" stroke-dasharray="169.6" stroke-dashoffset="0"/>
+        </svg>
+        <div class="timer-text" id="timer-text">5:00</div>
+      </div>
+    </div>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar" id="progress-bar" style="width:10%"></div>
+    </div>
+    <div class="q-card" id="q-card">
+      <div class="q-top">
+        <div class="q-num-badge" id="q-num-badge">Q 1 / 10</div>
+        <div class="q-score-live">Score: <span id="live-score">0</span></div>
+      </div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options-grid" id="options-grid"></div>
+      <div class="feedback-banner" id="feedback-banner">
+        <span class="feedback-icon" id="feedback-icon"></span>
+        <span id="feedback-text"></span>
+      </div>
+      <div class="q-footer">
+        <div class="time-up-note" id="time-up-note">⏰ Time's up for this question…</div>
+        <button class="btn-next-q" id="btn-next-q" onclick="nextQuestion()">Next Question →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ RESULT ══════ -->
+<div id="screen-result" class="screen">
+  <div class="result-wrap">
+    <div class="result-hero">
+      <div class="result-emoji" id="result-emoji">🎉</div>
+      <div class="result-greeting">Well done,</div>
+      <div class="result-name" id="result-name">Champion</div>
+      <div class="score-ring">
+        <svg viewBox="0 0 130 130">
+          <circle class="score-circle-bg" cx="65" cy="65" r="54"/>
+          <circle class="score-circle-fill" id="score-circle-fill" cx="65" cy="65" r="54" stroke-dasharray="339.3" stroke-dashoffset="339.3"/>
+        </svg>
+        <div class="score-ring-text">
+          <div class="score-big" id="score-big">0</div>
+          <div class="score-max">/ 10</div>
+        </div>
+      </div>
+      <div class="score-pct" id="score-pct">0%</div>
+      <div class="score-grade" id="score-grade"></div>
+      <div class="stats-row">
+        <div class="stat-pill"><div class="stat-val sv-green" id="stat-correct">0</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-pill"><div class="stat-val sv-red" id="stat-wrong">0</div><div class="stat-lbl">Wrong</div></div>
+        <div class="stat-pill"><div class="stat-val sv-blue" id="stat-skipped">0</div><div class="stat-lbl">Skipped</div></div>
+        <div class="stat-pill"><div class="stat-val sv-yellow" id="stat-time">0s</div><div class="stat-lbl">Time Used</div></div>
+      </div>
+      <div id="my-rank-badge" style="margin-top:16px;"></div>
+      <div class="result-btns">
+        <button class="btn-review-ans" onclick="showReview()">📋 Answer Key</button>
+        <button class="btn-leaderboard" onclick="showLeaderboard('result')">🏅 Leaderboard</button>
+        <button class="btn-play-again" onclick="playAgain()">↩ Play Again</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ REVIEW ══════ -->
+<div id="screen-review" class="screen">
+  <div class="review-section">
+    <div class="review-header">
+      <h2>📋 Answer Key & Review</h2>
+      <button class="btn-back-result" onclick="backToResult()">← Back to Result</button>
+    </div>
+    <div id="review-cards"></div>
+  </div>
+</div>
+
+<!-- ══════ LEADERBOARD ══════ -->
+<div id="screen-leaderboard" class="screen">
+  <div class="lb-wrap">
+    <div class="lb-header-card">
+      <button class="lb-back" id="lb-back-btn" onclick="backFromLeaderboard()">← Back</button>
+      <div style="font-size:36px;margin-bottom:8px">🏅</div>
+      <div class="lb-title">Leaderboard</div>
+      <div class="lb-subtitle">All-time GK Champions</div>
+    </div>
+    <div class="lb-list" id="lb-list"></div>
+    <button class="btn-clear-lb" onclick="clearLeaderboard()">🗑 Clear All Records</button>
+  </div>
+</div>
+
+<script>
+// ═══════════ QUESTION BANK ═══════════
+const QUESTION_BANK=[
+  {q:"Which is the largest planet in our Solar System?",opts:["Saturn","Jupiter","Neptune","Uranus"],ans:1,exp:"Jupiter is the largest planet in the Solar System — so massive that more than 1,300 Earths could fit inside it. It is a gas giant primarily composed of hydrogen and helium."},
+  {q:"What is the chemical symbol for Gold?",opts:["Go","Gd","Au","Ag"],ans:2,exp:"Gold's symbol is 'Au', from the Latin word 'Aurum'. It has atomic number 79 and is a precious metal prized for jewellery and electronics."},
+  {q:"Which country is home to the Great Barrier Reef?",opts:["Brazil","Australia","Indonesia","Philippines"],ans:1,exp:"The Great Barrier Reef lies off the coast of Queensland, Australia. It is the world's largest coral reef system, stretching over 2,300 km and is visible from outer space."},
+  {q:"How many bones are there in a healthy adult human body?",opts:["196","186","206","216"],ans:2,exp:"A healthy adult has 206 bones. Babies are born with around 270–300 bones, but many fuse together during childhood and adolescence."},
+  {q:"Who painted the Mona Lisa?",opts:["Michelangelo","Raphael","Leonardo da Vinci","Donatello"],ans:2,exp:"The Mona Lisa was painted by Leonardo da Vinci, worked on between 1503 and 1519. It is displayed at the Louvre Museum in Paris and is the world's most recognised painting."},
+  {q:"What is the capital city of Japan?",opts:["Osaka","Kyoto","Hiroshima","Tokyo"],ans:3,exp:"Tokyo became Japan's capital in 1869 when Emperor Meiji moved his seat of power there. It is one of the world's most populous metropolitan areas."},
+  {q:"Which gas do plants primarily absorb for photosynthesis?",opts:["Oxygen","Nitrogen","Carbon Dioxide","Hydrogen"],ans:2,exp:"Plants absorb Carbon Dioxide (CO₂) from the atmosphere during photosynthesis. Using sunlight and water, they convert CO₂ into glucose and oxygen — sustaining life on Earth."},
+  {q:"Which ocean is the largest in the world?",opts:["Atlantic Ocean","Indian Ocean","Arctic Ocean","Pacific Ocean"],ans:3,exp:"The Pacific Ocean is the largest and deepest on Earth, covering over 165 million sq km — more than all Earth's landmass combined. It contains the Mariana Trench, the deepest known point."},
+  {q:"In which year did World War II end?",opts:["1943","1944","1945","1946"],ans:2,exp:"WWII ended in 1945. Germany surrendered on May 8 (V-E Day) and Japan on September 2 (V-J Day) following the atomic bombings of Hiroshima and Nagasaki."},
+  {q:"What is the hardest natural substance on Earth?",opts:["Graphite","Quartz","Corundum","Diamond"],ans:3,exp:"Diamond scores 10 on the Mohs hardness scale — the maximum. It is a form of pure carbon with atoms arranged in a cubic crystal structure, making it extraordinarily hard."},
+  {q:"Which planet is known as the Red Planet?",opts:["Venus","Mars","Jupiter","Mercury"],ans:1,exp:"Mars appears red because its surface is covered with iron oxide (rust). It hosts the tallest volcano (Olympus Mons) and longest valley (Valles Marineris) in the Solar System."},
+  {q:"What is the approximate speed of light in a vacuum?",opts:["200,000 km/s","300,000 km/s","150,000 km/s","250,000 km/s"],ans:1,exp:"Light travels at ~299,792 km/s in a vacuum. This constant ('c') is fundamental to Einstein's theory of relativity and represents the universal speed limit."},
+  {q:"Which country has the longest coastline in the world?",opts:["Russia","Australia","Norway","Canada"],ans:3,exp:"Canada has the world's longest coastline at ~202,080 km, bordering three oceans: the Atlantic, Pacific, and Arctic."},
+  {q:"How many sides does a hexagon have?",opts:["5","7","8","6"],ans:3,exp:"A hexagon has 6 sides. The prefix 'hexa-' comes from Greek for six. Regular hexagons tile perfectly — which is why honeycombs use this efficient shape."},
+  {q:"Which is the tallest mountain in the world above sea level?",opts:["K2","Kangchenjunga","Mount Everest","Lhotse"],ans:2,exp:"Mount Everest (8,848.86 m) on the Nepal-Tibet border is the tallest peak above sea level. First summited by Tenzing Norgay and Edmund Hillary on May 29, 1953."},
+  {q:"Which element is represented by the symbol 'O' on the periodic table?",opts:["Osmium","Oganesson","Oxygen","Oxide"],ans:2,exp:"'O' represents Oxygen (atomic number 8). Essential for respiration, it makes up ~21% of Earth's atmosphere and is the third most abundant element in the universe."},
+  {q:"What is the national currency of the United Kingdom?",opts:["Euro","Dollar","Pound Sterling","Franc"],ans:2,exp:"The Pound Sterling (£) is the UK's currency and one of the world's oldest still in use, dating back over 1,200 years. It predates the euro by more than a millennium."},
+  {q:"Who wrote the play 'Romeo and Juliet'?",opts:["Charles Dickens","William Shakespeare","Jane Austen","Mark Twain"],ans:1,exp:"Romeo and Juliet was written by William Shakespeare between 1594 and 1596. It remains one of the most famous tragic love stories ever written, inspiring countless adaptations."},
+  {q:"What is the boiling point of water at standard atmospheric pressure?",opts:["90°C","95°C","105°C","100°C"],ans:3,exp:"Water boils at 100°C (212°F) at 1 atm pressure. At higher altitudes where pressure is lower, water boils at a lower temperature — which is why cooking takes longer in the mountains."},
+  {q:"Which animal is known as the 'King of the Jungle'?",opts:["Tiger","Elephant","Cheetah","Lion"],ans:3,exp:"The Lion is traditionally called the 'King of the Jungle', though lions actually live in grasslands (savannas), not jungles. Male lions' manes and social dominance gave rise to this title."}
+];
+
+// ═══════════ STATE ═══════════
+let playerName='',quizQuestions=[],currentQIndex=0;
+let score=0,correctCount=0,wrongCount=0,skippedCount=0;
+let userAnswers=[],timeLeft=300,timerInterval=null;
+let startTime=0,answered=false,prevScreen='register';
+let lastEntryTime=0;
+
+const TOTAL_Q=10,TOTAL_TIME=300;
+const LB_KEY='gk_challenge_lb_v2';
+
+// Particles
+(function(){
+  const c=document.getElementById('particles');
+  const colors=['#ffd166','#4cc9f0','#06d6a0','#ffffff'];
+  for(let i=0;i<30;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    p.style.cssText=`left:${Math.random()*100}%;animation-duration:${12+Math.random()*20}s;animation-delay:${Math.random()*20}s;width:${1+Math.random()*2.5}px;height:${1+Math.random()*2.5}px;background:${colors[Math.floor(Math.random()*4)]};`;
+    c.appendChild(p);
+  }
+})();
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ═══════════ REGISTER ═══════════
+document.getElementById('player-name').addEventListener('keydown',e=>{if(e.key==='Enter')beginExam();});
+document.getElementById('player-name').addEventListener('input',()=>{
+  document.getElementById('player-name').classList.remove('error');
+  document.getElementById('name-error').classList.remove('show');
+});
+
+function beginExam(){
+  const inp=document.getElementById('player-name');
+  const val=inp.value.trim();
+  if(!val){
+    inp.classList.add('error');
+    document.getElementById('name-error').classList.add('show');
+    inp.focus();return;
+  }
+  playerName=val;
+  startQuiz();
+}
+
+// ═══════════ QUIZ ═══════════
+function startQuiz(){
+  const shuffled=[...QUESTION_BANK].sort(()=>Math.random()-.5);
+  quizQuestions=shuffled.slice(0,TOTAL_Q);
+  currentQIndex=0;score=0;correctCount=0;wrongCount=0;skippedCount=0;
+  userAnswers=new Array(TOTAL_Q).fill(null);
+  timeLeft=TOTAL_TIME;startTime=Date.now();answered=false;
+  document.getElementById('q-avatar').textContent=playerName.charAt(0).toUpperCase();
+  document.getElementById('q-name-display').textContent=playerName;
+  document.getElementById('live-score').textContent='0';
+  showScreen('quiz');
+  startGlobalTimer();
+  renderQuestion();
+}
+
+function startGlobalTimer(){
+  clearInterval(timerInterval);
+  timerInterval=setInterval(()=>{
+    timeLeft--;
+    updateTimerDisplay();
+    if(timeLeft<=0){clearInterval(timerInterval);autoSubmit();}
+  },1000);
+}
+
+function updateTimerDisplay(){
+  const m=Math.floor(timeLeft/60),s=timeLeft%60;
+  const display=m+':'+(s<10?'0':'')+s;
+  const el=document.getElementById('timer-text');
+  el.textContent=display;
+  const pct=timeLeft/TOTAL_TIME;
+  const offset=169.6*(1-pct);
+  document.getElementById('timer-circle').style.strokeDashoffset=offset;
+  if(timeLeft<=30){el.classList.add('warn');document.getElementById('timer-circle').classList.add('warn');}
+  else{el.classList.remove('warn');document.getElementById('timer-circle').classList.remove('warn');}
+}
+
+function renderQuestion(){
+  answered=false;
+  const q=quizQuestions[currentQIndex];
+  const optKeys=['A','B','C','D'];
+  document.getElementById('q-num-badge').textContent=`Q ${currentQIndex+1} / ${TOTAL_Q}`;
+  document.getElementById('progress-bar').style.width=((currentQIndex+1)/TOTAL_Q*100)+'%';
+  document.getElementById('q-text').textContent=q.q;
+  const grid=document.getElementById('options-grid');
+  grid.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='option-btn';
+    btn.innerHTML=`<div class="option-key">${optKeys[i]}</div><div class="option-text">${opt}</div>`;
+    btn.onclick=()=>selectAnswer(i);
+    grid.appendChild(btn);
+  });
+  const fb=document.getElementById('feedback-banner');
+  fb.className='feedback-banner';
+  document.getElementById('btn-next-q').classList.remove('show');
+  document.getElementById('time-up-note').classList.remove('show');
+}
+
+function selectAnswer(idx){
+  if(answered)return;
+  answered=true;
+  const q=quizQuestions[currentQIndex];
+  userAnswers[currentQIndex]=idx;
+  const optKeys=['A','B','C','D'];
+  const btns=document.querySelectorAll('.option-btn');
+  btns.forEach(b=>b.disabled=true);
+  const fb=document.getElementById('feedback-banner');
+  if(idx===q.ans){
+    score++;correctCount++;
+    btns[idx].classList.add('correct');
+    fb.className='feedback-banner show correct';
+    document.getElementById('feedback-icon').textContent='✅';
+    document.getElementById('feedback-text').textContent='Correct! Well done!';
+    document.getElementById('live-score').textContent=score;
+  }else{
+    wrongCount++;
+    btns[idx].classList.add('wrong');
+    btns[q.ans].classList.add('reveal');
+    fb.className='feedback-banner show wrong';
+    document.getElementById('feedback-icon').textContent='❌';
+    document.getElementById('feedback-text').textContent=`Wrong! Correct: ${optKeys[q.ans]}. ${q.opts[q.ans]}`;
+  }
+  showNextBtn();
+}
+
+function showNextBtn(){
+  const btn=document.getElementById('btn-next-q');
+  btn.classList.add('show');
+  btn.textContent=currentQIndex===TOTAL_Q-1?'See Results 🎉':'Next Question →';
+}
+
+function nextQuestion(){
+  if(currentQIndex<TOTAL_Q-1){currentQIndex++;renderQuestion();}
+  else finishQuiz();
+}
+
+function autoSubmit(){
+  for(let i=currentQIndex;i<TOTAL_Q;i++){if(userAnswers[i]===null)skippedCount++;}
+  if(!answered&&userAnswers[currentQIndex]===null){}
+  finishQuiz();
+}
+
+function finishQuiz(){
+  clearInterval(timerInterval);
+  skippedCount=userAnswers.filter(a=>a===null).length;
+  wrongCount=TOTAL_Q-correctCount-skippedCount;
+  const timeUsed=Math.round((Date.now()-startTime)/1000);
+  lastEntryTime=timeUsed;
+  saveToLeaderboard(playerName,score,TOTAL_Q,timeUsed);
+  showResult(timeUsed);
+}
+
+// ═══════════ RESULT ═══════════
+function showResult(timeUsed){
+  const pct=Math.round((score/TOTAL_Q)*100);
+  document.getElementById('result-name').textContent=playerName;
+  document.getElementById('score-big').textContent=score;
+  document.getElementById('score-pct').textContent=pct+'%';
+  document.getElementById('stat-correct').textContent=correctCount;
+  document.getElementById('stat-wrong').textContent=wrongCount;
+  document.getElementById('stat-skipped').textContent=skippedCount;
+  document.getElementById('stat-time').textContent=formatTime(timeUsed);
+  let emoji,gradeText,gradeCls;
+  if(pct===100){emoji='🥇';gradeText='Perfect Score!';gradeCls='grade-excellent';}
+  else if(pct>=80){emoji='🎉';gradeText='Excellent!';gradeCls='grade-excellent';}
+  else if(pct>=60){emoji='😊';gradeText='Great Job!';gradeCls='grade-great';}
+  else if(pct>=40){emoji='👍';gradeText='Good Effort!';gradeCls='grade-good';}
+  else{emoji='📚';gradeText='Keep Learning!';gradeCls='grade-try';}
+  document.getElementById('result-emoji').textContent=emoji;
+  const gradeEl=document.getElementById('score-grade');
+  gradeEl.textContent=gradeText;gradeEl.className='score-grade '+gradeCls;
+  // Rank badge
+  const myRank=getMyRank(playerName,score,timeUsed);
+  const rankBadge=document.getElementById('my-rank-badge');
+  if(myRank>0){
+    const suffix=myRank===1?'st':myRank===2?'nd':myRank===3?'rd':'th';
+    rankBadge.innerHTML=`<div class="rank-badge">🏅 You ranked <strong>#${myRank}${suffix}</strong> on the Leaderboard!</div>`;
+  }else{rankBadge.innerHTML='';}
+  showScreen('result');
+  setTimeout(()=>{
+    const offset=339.3*(1-pct/100);
+    document.getElementById('score-circle-fill').style.strokeDashoffset=offset;
+  },300);
+  prevScreen='quiz';
+}
+
+function getMyRank(name,score,timeUsed){
+  const lb=getLeaderboard();
+  const idx=lb.findIndex(e=>e.name===name&&e.score===score&&e.timeUsed===timeUsed);
+  return idx>=0?idx+1:0;
+}
+
+function formatTime(s){if(s<60)return s+'s';return Math.floor(s/60)+'m '+(s%60)+'s';}
+
+// ═══════════ REVIEW ═══════════
+function showReview(){
+  const container=document.getElementById('review-cards');
+  container.innerHTML='';
+  const optKeys=['A','B','C','D'];
+  quizQuestions.forEach((q,i)=>{
+    const userAns=userAnswers[i];
+    let status=userAns===null?'skipped':userAns===q.ans?'correct':'wrong';
+    const statusLabel={correct:'✓ Correct',wrong:'✗ Wrong',skipped:'— Skipped'}[status];
+    const statusCls={correct:'st-correct',wrong:'st-wrong',skipped:'st-skipped'}[status];
+    const card=document.createElement('div');
+    card.className=`review-card rc-${status}`;
+    let optsHTML='<div class="rc-opts">';
+    q.opts.forEach((opt,j)=>{
+      let cls='rc-opt';
+      if(j===q.ans)cls+=' ro-correct';
+      else if(j===userAns)cls+=' ro-wrong';
+      const marker=j===q.ans?' ✓':j===userAns?' ✗':'';
+      optsHTML+=`<div class="${cls}"><span class="rc-opt-key">${optKeys[j]}</span>${opt}${marker}</div>`;
+    });
+    optsHTML+='</div>';
+    card.innerHTML=`
+      <div class="rc-top">
+        <div class="rc-qnum">Question ${i+1} of ${TOTAL_Q}</div>
+        <div class="rc-status ${statusCls}">${statusLabel}</div>
+      </div>
+      <div class="rc-qtext">${q.q}</div>
+      ${optsHTML}
+      <div class="rc-exp"><strong>💡 Explanation:</strong> ${q.exp}</div>`;
+    container.appendChild(card);
+  });
+  showScreen('review');
+}
+
+function backToResult(){showScreen('result');}
+
+// ═══════════ LEADERBOARD ═══════════
+function saveToLeaderboard(name,score,total,timeUsed){
+  const lb=getLeaderboard();
+  lb.push({name,score,total,timeUsed,date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})});
+  lb.sort((a,b)=>b.score-a.score||(a.timeUsed-b.timeUsed));
+  try{localStorage.setItem(LB_KEY,JSON.stringify(lb.slice(0,100)));}catch(e){}
+}
+
+function getLeaderboard(){
+  try{return JSON.parse(localStorage.getItem(LB_KEY)||'[]');}catch(e){return [];}
+}
+
+function showLeaderboard(from){
+  prevScreen=from;
+  document.getElementById('lb-back-btn').textContent=from==='register'?'← Back to Home':'← Back to Result';
+  const lb=getLeaderboard();
+  const list=document.getElementById('lb-list');
+  list.innerHTML='';
+  if(lb.length===0){
+    list.innerHTML='<div class="lb-empty">🏆<br><br>No records yet!<br><span style="font-size:13px">Be the first to play and claim the top spot.</span></div>';
+    showScreen('leaderboard');return;
+  }
+  const rankEmojis=['🥇','🥈','🥉'];
+  const rankCls=['r1','r2','r3'];
+  const itemCls=['lb-top1','lb-top2','lb-top3'];
+  const avCls=['av1','av2','av3'];
+  lb.forEach((entry,i)=>{
+    const rank=i+1;
+    const isMe=from==='result'&&entry.name===playerName&&entry.score===score&&entry.timeUsed===lastEntryTime;
+    const item=document.createElement('div');
+    item.className='lb-item'+(i<3?' '+itemCls[i]:'')+(isMe?' lb-current':'');
+    const medal=rank<=3?`<div class="lb-medal">${rankEmojis[i]}</div>`:'';
+    const you=isMe?'<span class="you-badge">YOU</span>':'';
+    item.innerHTML=`
+      <div class="lb-rank ${rank<=3?rankCls[i]:'r-other'}">${rank<=3?rankEmojis[i]:rank}</div>
+      <div class="lb-avatar ${rank<=3?avCls[i]:''}">${escapeHTML(entry.name).charAt(0).toUpperCase()}</div>
+      <div class="lb-info">
+        <div class="lb-name">${escapeHTML(entry.name)}${you}</div>
+        <div class="lb-meta">${entry.date} · ${formatTime(entry.timeUsed)}</div>
+      </div>
+      <div class="lb-score-col">
+        <div class="lb-score-num">${entry.score}</div>
+        <div class="lb-score-total">/ ${entry.total}</div>
+      </div>${medal}`;
+    list.appendChild(item);
+  });
+  showScreen('leaderboard');
+}
+
+function backFromLeaderboard(){
+  showScreen(prevScreen==='register'?'register':'result');
+}
+
+function clearLeaderboard(){
+  if(confirm('Clear all leaderboard records? This cannot be undone.')){
+    try{localStorage.removeItem(LB_KEY);}catch(e){}
+    document.getElementById('lb-list').innerHTML='<div class="lb-empty">🏆<br><br>Leaderboard cleared!<br><span style="font-size:13px">Play to set the first record.</span></div>';
+  }
+}
+
+function escapeHTML(str){return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function playAgain(){
+  document.getElementById('player-name').value='';
+  showScreen('register');
+}
+</script>
+</body>
+</html>
